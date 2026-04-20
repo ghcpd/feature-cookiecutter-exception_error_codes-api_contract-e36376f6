@@ -243,10 +243,10 @@ def main(
         RepositoryNotFound,
         RepositoryCloneFailed,
     ) as e:
-        click.echo(f'[{e.error_code}] {e}')
+        click.echo(str(e))
         sys.exit(1)
     except UndefinedVariableInTemplate as undefined_err:
-        click.echo(f'[{undefined_err.error_code}] {undefined_err.message}')
+        click.echo(undefined_err.message)
         click.echo(f'Error message: {undefined_err.error.message}')
 
         context_str = json.dumps(undefined_err.context, indent=4, sort_keys=True)
