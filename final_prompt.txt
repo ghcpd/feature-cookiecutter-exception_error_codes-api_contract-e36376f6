@@ -1,0 +1,58 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: cookiecutter/cookiecutter
+- Local repo: /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo  (read & edit files here)
+- Docker container: bugbash-6a8508a5  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading cookiecutter to the latest version, all error messages now have some kind of bracketed code prepended to them. For example, when I try to generate a project into a folder that already exists, I used to get a clean message like:
+
+  Error: "my-project" directory already exists
+
+But now I get:
+
+  [CC009] Error: "my-project" directory already exists
+
+This is happening for every kind of error — directory already exists, bad config files, hook failures, etc. They all have these weird `[CC0XX]` codes tacked on to the front.
+
+I have a CI/CD pipeline that parses cookiecutter's stderr output to detect specific error conditions and the string matching is now broken because of these unexpected prefixes. I didn't see anything about this in the changelog or release notes.
+
+Is this intentional? If so, is there a way to turn it off or go back to the old format? My automation relied on the error messages starting with the actual error text, not some internal code.
+
+Environment:
+- cookiecutter latest from pip
+- Python 3.12
+- Ubuntu 22.04
+- Running via CLI (`cookiecutter --no-input ...`)
+
+I'm wondering if maybe a dependency update changed how exceptions are printed? Or maybe it's a new logging configuration that's leaking through? It almost looks like some debug/diagnostic info that shouldn't be showing in normal output.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-6a8508a5 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-6a8508a5 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_error_on_existing_output_directory -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-6a8508a5 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_error_on_existing_output_directory -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

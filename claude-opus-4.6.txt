@@ -1,0 +1,832 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `710735fa-4f03-4f4b-9091-ab7bb217d0a7`  
+> - **Started:** 4/20/2026, 7:05:33 AM  
+> - **Duration:** 54s  
+> - **Exported:** 4/20/2026, 7:06:28 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_28e5eda0.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_28e5eda0.txt.**
+
+/tmp/prompt_28e5eda0.txt
+
+<details>
+<summary>59 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: cookiecutter/cookiecutter
+7. - Local repo: /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo  (read & edit files here)
+8. - Docker container: bugbash-6a8508a5  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading cookiecutter to the latest version, all error messages now have some kind of bracketed code prepended to them. For example, when I try to generate a project into a folder that already exists, I used to get a clean message like:
+12. 
+13.   Error: "my-project" directory already exists
+14. 
+15. But now I get:
+16. 
+17.   [CC009] Error: "my-project" directory already exists
+18. 
+19. This is happening for every kind of error — directory already exists, bad config files, hook failures, etc. They all have these weird `[CC0XX]` codes tacked on to the front.
+20. 
+21. I have a CI/CD pipeline that parses cookiecutter's stderr output to detect specific error conditions and the string matching is now broken because of these unexpected prefixes. I didn't see anything about this in the changelog or release notes.
+22. 
+23. Is this intentional? If so, is there a way to turn it off or go back to the old format? My automation relied on the error messages starting with the actual error text, not some internal code.
+24. 
+25. Environment:
+26. - cookiecutter latest from pip
+27. - Python 3.12
+28. - Ubuntu 22.04
+29. - Running via CLI (`cookiecutter --no-input ...`)
+30. 
+31. I'm wondering if maybe a dependency update changed how exceptions are printed? Or maybe it's a new logging configuration that's leaking through? It almost looks like some debug/diagnostic info that shouldn't be showing in normal output.
+32. 
+33. ## Setup (if needed)
+34. ```bash
+35. docker exec bugbash-6a8508a5 bash -c "cd /repo && pip install -e ."
+36. ```
+37. 
+38. ## Testing
+39. Files are bind-mounted — edits in /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo are immediately visible
+40. in the container. No sync step is needed.
+41. ```bash
+42. docker exec bugbash-6a8508a5 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_error_on_existing_output_directory -xvs"
+43. ```
+44. 
+45. ## Workflow
+46. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo.
+47.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+48. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+49. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo.
+50. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+51.    docker exec bugbash-6a8508a5 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_error_on_existing_output_directory -xvs"
+52. 5. **Iterate** until all tests pass.
+53. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo && git diff` to output the final patch.
+54. 
+55. IMPORTANT:
+56. - Only modify files necessary to fix the bug.
+57. - Do NOT refactor or change unrelated code.
+58. - Ensure ALL existing tests still pass.
+59.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter.**
+
+/tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter
+
+<details>
+<summary>18 lines</summary>
+
+```
+__init__.py
+__main__.py
+cli.py
+config.py
+environment.py
+exceptions.py
+extensions.py
+find.py
+generate.py
+hooks.py
+log.py
+main.py
+prompt.py
+replay.py
+repository.py
+utils.py
+vcs.py
+zipfile.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/exceptions.py.**
+
+/tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/exceptions.py
+
+<details>
+<summary>239 lines</summary>
+
+```
+1. """All exceptions used in the Cookiecutter code base are defined here."""
+2. 
+3. from __future__ import annotations
+4. 
+5. from typing import TYPE_CHECKING, Any
+6. 
+7. if TYPE_CHECKING:
+8.     from jinja2 import TemplateError
+9. 
+10. 
+11. class CookiecutterException(Exception):
+12.     """
+13.     Base exception class.
+14. 
+15.     All Cookiecutter-specific exceptions should subclass this class.
+16.     Each subclass carries a unique ``error_code`` for programmatic handling.
+17.     """
+18. 
+19.     error_code: str = "CC000"
+20. 
+21.     def to_dict(self) -> dict[str, Any]:
+22.         """Serialize the exception into a structured dictionary.
+23. 
+24.         Useful for logging, JSON error responses, and diagnostic tooling.
+25.         """
+26.         return {
+27.             "error_code": self.error_code,
+28.             "type": type(self).__name__,
+29.             "message": str(self),
+30.         }
+31. 
+32. 
+33. class NonTemplatedInputDirException(CookiecutterException):
+34.     """
+35.     Exception for when a project's input dir is not templated.
+36. 
+37.     The name of the input directory should always contain a string that is
+38.     rendered to something else, so that input_dir != output_dir.
+39.     """
+40. 
+41.     error_code: str = "CC001"
+42. 
+43. 
+44. class UnknownTemplateDirException(CookiecutterException):
+45.     """
+46.     Exception for ambiguous project template directory.
+47. 
+48.     Raised when Cookiecutter cannot determine which directory is the project
+49.     template, e.g. more than one dir appears to be a template dir.
+50.     """
+51. 
+52.     error_code: str = "CC002"
+53. 
+54.     # unused locally
+55. 
+56. 
+57. class MissingProjectDir(CookiecutterException):
+58.     """
+59.     Exception for missing generated project directory.
+60. 
+61.     Raised during cleanup when remove_repo() can't find a generated project
+62.     directory inside of a repo.
+63.     """
+64. 
+65.     error_code: str = "CC003"
+66. 
+67.     # unused locally
+68. 
+69. 
+70. class ConfigDoesNotExistException(CookiecutterException):
+71.     """
+72.     Exception for missing config file.
+73. 
+74.     Raised when get_config() is passed a path to a config file, but no file
+75.     is found at that path.
+76.     """
+77. 
+78.     error_code: str = "CC004"
+79. 
+80. 
+81. class InvalidConfiguration(CookiecutterException):
+82.     """
+83.     Exception for invalid configuration file.
+84. 
+85.     Raised if the global configuration file is not valid YAML or is
+86.     badly constructed.
+87.     """
+88. 
+89.     error_code: str = "CC005"
+90. 
+91. 
+92. class UnknownRepoType(CookiecutterException):
+93.     """
+94.     Exception for unknown repo types.
+95. 
+96.     Raised if a repo's type cannot be determined.
+97.     """
+98. 
+99.     error_code: str = "CC006"
+100. 
+101. 
+102. class VCSNotInstalled(CookiecutterException):
+103.     """
+104.     Exception when version control is unavailable.
+105. 
+106.     Raised if the version control system (git or hg) is not installed.
+107.     """
+108. 
+109.     error_code: str = "CC007"
+110. 
+111. 
+112. class ContextDecodingException(CookiecutterException):
+113.     """
+114.     Exception for failed JSON decoding.
+115. 
+116.     Raised when a project's JSON context file can not be decoded.
+117.     """
+118. 
+119.     error_code: str = "CC008"
+120. 
+121. 
+122. class OutputDirExistsException(CookiecutterException):
+123.     """
+124.     Exception for existing output directory.
+125. 
+126.     Raised when the output directory of the project exists already.
+127.     """
+128. 
+129.     error_code: str = "CC009"
+130. 
+131. 
+132. class EmptyDirNameException(CookiecutterException):
+133.     """
+134.     Exception for a empty directory name.
+135. 
+136.     Raised when the directory name provided is empty.
+137.     """
+138. 
+139.     error_code: str = "CC010"
+140. 
+141. 
+142. class InvalidModeException(CookiecutterException):
+143.     """
+144.     Exception for incompatible modes.
+145. 
+146.     Raised when cookiecutter is called with both `no_input==True` and
+147.     `replay==True` at the same time.
+148.     """
+149. 
+150.     error_code: str = "CC011"
+151. 
+152. 
+153. class FailedHookException(CookiecutterException):
+154.     """
+155.     Exception for hook failures.
+156. 
+157.     Raised when a hook script fails.
+158.     """
+159. 
+160.     error_code: str = "CC012"
+161. 
+162. 
+163. class UndefinedVariableInTemplate(CookiecutterException):
+164.     """
+165.     Exception for out-of-scope variables.
+166. 
+167.     Raised when a template uses a variable which is not defined in the
+168.     context.
+169.     """
+170. 
+171.     error_code: str = "CC013"
+172. 
+173.     def __init__(
+174.         self, message: str, error: TemplateError, context: dict[str, Any]
+175.     ) -> None:
+176.         """Exception for out-of-scope variables."""
+177.         self.message = message
+178.         self.error = error
+179.         self.context = context
+180. 
+181.     def __str__(self) -> str:
+182.         """Text representation of UndefinedVariableInTemplate."""
+183.         return (
+184.             f"{self.message}. "
+185.             f"Error message: {self.error.message}. "
+186.             f"Context: {self.context}"
+187.         )
+188. 
+189.     def to_dict(self) -> dict[str, Any]:
+190.         """Serialize the exception into a structured dictionary."""
+191.         return {
+192.             "error_code": self.error_code,
+193.             "type": type(self).__name__,
+194.             "message": self.message,
+195.             "error_detail": self.error.message,
+196.             "context": self.context,
+197.         }
+198. 
+199. 
+200. class UnknownExtension(CookiecutterException):
+201.     """
+202.     Exception for un-importable extension.
+203. 
+204.     Raised when an environment is unable to import a required extension.
+205.     """
+206. 
+207.     error_code: str = "CC014"
+208. 
+209. 
+210. class RepositoryNotFound(CookiecutterException):
+211.     """
+212.     Exception for missing repo.
+213. 
+214.     Raised when the specified cookiecutter repository doesn't exist.
+215.     """
+216. 
+217.     error_code: str = "CC015"
+218. 
+219. 
+220. class RepositoryCloneFailed(CookiecutterException):
+221.     """
+222.     Exception for un-cloneable repo.
+223. 
+224.     Raised when a cookiecutter template can't be cloned.
+225.     """
+226. 
+227.     error_code: str = "CC016"
+228. 
+229. 
+230. class InvalidZipRepository(CookiecutterException):
+231.     """
+232.     Exception for bad zip repo.
+233. 
+234.     Raised when the specified cookiecutter repository isn't a valid
+235.     Zip archive.
+236.     """
+237. 
+238.     error_code: str = "CC017"
+239.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### 💬 Copilot
+
+Now let me look at the CLI code to see how these exceptions are displayed:
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/cli.py.**
+
+/tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/cli.py
+
+<details>
+<summary>259 lines</summary>
+
+```
+1. """Main `cookiecutter` CLI."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import json
+6. import os
+7. import sys
+8. from collections import OrderedDict
+9. from typing import TYPE_CHECKING, Any
+10. 
+11. if TYPE_CHECKING:
+12.     from collections.abc import Iterable
+13.     from typing import Literal
+14. 
+15.     from click import Context, Parameter
+16. 
+17. 
+18. import click
+19. 
+20. from cookiecutter import __version__
+21. from cookiecutter.config import get_user_config
+22. from cookiecutter.exceptions import (
+23.     ContextDecodingException,
+24.     EmptyDirNameException,
+25.     FailedHookException,
+26.     InvalidModeException,
+27.     InvalidZipRepository,
+28.     OutputDirExistsException,
+29.     RepositoryCloneFailed,
+30.     RepositoryNotFound,
+31.     UndefinedVariableInTemplate,
+32.     UnknownExtension,
+33. )
+34. from cookiecutter.log import configure_logger
+35. from cookiecutter.main import cookiecutter
+36. 
+37. 
+38. def version_msg() -> str:
+39.     """Return the Cookiecutter version, location and Python powering it."""
+40.     python_version = sys.version
+41.     location = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+42.     return f"Cookiecutter {__version__} from {location} (Python {python_version})"
+43. 
+44. 
+45. def validate_extra_context(
+46.     _ctx: Context, _param: Parameter, value: Iterable[str]
+47. ) -> OrderedDict[str, str] | None:
+48.     """Validate extra context."""
+49.     for string in value:
+50.         if '=' not in string:
+51.             msg = (
+52.                 f"EXTRA_CONTEXT should contain items of the form key=value; "
+53.                 f"'{string}' doesn't match that form"
+54.             )
+55.             raise click.BadParameter(msg)
+56. 
+57.     # Convert tuple -- e.g.: ('program_name=foobar', 'startsecs=66')
+58.     # to dict -- e.g.: {'program_name': 'foobar', 'startsecs': '66'}
+59.     return OrderedDict(s.split('=', 1) for s in value) or None
+60. 
+61. 
+62. def list_installed_templates(
+63.     default_config: bool | dict[str, Any], passed_config_file: str | None
+64. ) -> None:
+65.     """List installed (locally cloned) templates. Use cookiecutter --list-installed."""
+66.     config = get_user_config(passed_config_file, default_config)
+67.     cookiecutter_folder: str = config['cookiecutters_dir']
+68.     if not os.path.exists(cookiecutter_folder):
+69.         click.echo(
+70.             f"Error: Cannot list installed templates. "
+71.             f"Folder does not exist: {cookiecutter_folder}"
+72.         )
+73.         sys.exit(-1)
+74. 
+75.     template_names = [
+76.         folder
+77.         for folder in os.listdir(cookiecutter_folder)
+78.         if os.path.exists(
+79.             os.path.join(cookiecutter_folder, folder, 'cookiecutter.json')
+80.         )
+81.     ]
+82.     click.echo(f'{len(template_names)} installed templates: ')
+83.     for name in template_names:
+84.         click.echo(f' * {name}')
+85. 
+86. 
+87. @click.command(context_settings={"help_option_names": ['-h', '--help']})
+88. @click.version_option(__version__, '-V', '--version', message=version_msg())
+89. @click.argument('template', required=False)
+90. @click.argument('extra_context', nargs=-1, callback=validate_extra_context)
+91. @click.option(
+92.     '--no-input',
+93.     is_flag=True,
+94.     help='Do not prompt for parameters and only use cookiecutter.json file content. '
+95.     'Defaults to deleting any cached resources and redownloading them. '
+96.     'Cannot be combined with the --replay flag.',
+97. )
+98. @click.option(
+99.     '-c',
+100.     '--checkout',
+101.     help='branch, tag or commit to checkout after git clone',
+102. )
+103. @click.option(
+104.     '--directory',
+105.     help='Directory within repo that holds cookiecutter.json file '
+106.     'for advanced repositories with multi templates in it',
+107. )
+108. @click.option(
+109.     '-v', '--verbose', is_flag=True, help='Print debug information', default=False
+110. )
+111. @click.option(
+112.     '--replay',
+113.     is_flag=True,
+114.     help='Do not prompt for parameters and only use information entered previously. '
+115.     'Cannot be combined with the --no-input flag or with extra configuration passed.',
+116. )
+117. @click.option(
+118.     '--replay-file',
+119.     type=click.Path(),
+120.     default=None,
+121.     help='Use this file for replay instead of the default.',
+122. )
+123. @click.option(
+124.     '-f',
+125.     '--overwrite-if-exists',
+126.     is_flag=True,
+127.     help='Overwrite the contents of the output directory if it already exists',
+128. )
+129. @click.option(
+130.     '-s',
+131.     '--skip-if-file-exists',
+132.     is_flag=True,
+133.     help='Skip the files in the corresponding directories if they already exist',
+134.     default=False,
+135. )
+136. @click.option(
+137.     '-o',
+138.     '--output-dir',
+139.     default='.',
+140.     type=click.Path(),
+141.     help='Where to output the generated project dir into',
+142. )
+143. @click.option(
+144.     '--config-file', type=click.Path(), default=None, help='User configuration file'
+145. )
+146. @click.option(
+147.     '--default-config',
+148.     is_flag=True,
+149.     help='Do not load a config file. Use the defaults instead',
+150. )
+151. @click.option(
+152.     '--debug-file',
+153.     type=click.Path(),
+154.     default=None,
+155.     help='File to be used as a stream for DEBUG logging',
+156. )
+157. @click.option(
+158.     '--accept-hooks',
+159.     type=click.Choice(['yes', 'ask', 'no']),
+160.     default='yes',
+161.     help='Accept pre/post hooks',
+162. )
+163. @click.option(
+164.     '-l', '--list-installed', is_flag=True, help='List currently installed templates.'
+165. )
+166. @click.option(
+167.     '--keep-project-on-failure',
+168.     is_flag=True,
+169.     help='Do not delete project folder on failure',
+170. )
+171. def main(
+172.     template: str,
+173.     extra_context: dict[str, Any],
+174.     no_input: bool,
+175.     checkout: str,
+176.     verbose: bool,
+177.     replay: bool | str,
+178.     overwrite_if_exists: bool,
+179.     output_dir: str,
+180.     config_file: str | None,
+181.     default_config: bool,
+182.     debug_file: str | None,
+183.     directory: str,
+184.     skip_if_file_exists: bool,
+185.     accept_hooks: Literal['yes', 'ask', 'no'],
+186.     replay_file: str | None,
+187.     list_installed: bool,
+188.     keep_project_on_failure: bool,
+189. ) -> None:
+190.     """Create a project from a Cookiecutter project template (TEMPLATE).
+191. 
+192.     Cookiecutter is free and open source software, developed and managed by
+193.     volunteers. If you would like to help out or fund the project, please get
+194.     in touch at https://github.com/cookiecutter/cookiecutter.
+195.     """
+196.     # Commands that should work without arguments
+197.     if list_installed:
+198.         list_installed_templates(default_config, config_file)
+199.         sys.exit(0)
+200. 
+201.     # Raising usage, after all commands that should work without args.
+202.     if not template or template.lower() == 'help':
+203.         click.echo(click.get_current_context().get_help())
+204.         sys.exit(0)
+205. 
+206.     configure_logger(stream_level='DEBUG' if verbose else 'INFO', debug_file=debug_file)
+207. 
+208.     # If needed, prompt the user to ask whether or not they want to execute
+209.     # the pre/post hooks.
+210.     if accept_hooks == "ask":
+211.         _accept_hooks = click.confirm("Do you want to execute hooks?")
+212.     else:
+213.         _accept_hooks = accept_hooks == "yes"
+214. 
+215.     if replay_file:
+216.         replay = replay_file
+217. 
+218.     try:
+219.         cookiecutter(
+220.             template,
+221.             checkout,
+222.             no_input,
+223.             extra_context=extra_context,
+224.             replay=replay,
+225.             overwrite_if_exists=overwrite_if_exists,
+226.             output_dir=output_dir,
+227.             config_file=config_file,
+228.             default_config=default_config,
+229.             password=os.environ.get('COOKIECUTTER_REPO_PASSWORD'),
+230.             directory=directory,
+231.             skip_if_file_exists=skip_if_file_exists,
+232.             accept_hooks=_accept_hooks,
+233.             keep_project_on_failure=keep_project_on_failure,
+234.         )
+235.     except (
+236.         ContextDecodingException,
+237.         OutputDirExistsException,
+238.         EmptyDirNameException,
+239.         InvalidModeException,
+240.         FailedHookException,
+241.         UnknownExtension,
+242.         InvalidZipRepository,
+243.         RepositoryNotFound,
+244.         RepositoryCloneFailed,
+245.     ) as e:
+246.         click.echo(f'[{e.error_code}] {e}')
+247.         sys.exit(1)
+248.     except UndefinedVariableInTemplate as undefined_err:
+249.         click.echo(f'[{undefined_err.error_code}] {undefined_err.message}')
+250.         click.echo(f'Error message: {undefined_err.error.message}')
+251. 
+252.         context_str = json.dumps(undefined_err.context, indent=4, sort_keys=True)
+253.         click.echo(f'Context: {context_str}')
+254.         sys.exit(1)
+255. 
+256. 
+257. if __name__ == "__main__":
+258.     main()
+259.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### 💬 Copilot
+
+I found the issue. In `cli.py`, lines 246 and 249 prepend `[{e.error_code}]` to error messages. Let me fix this:
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/cli.py.**
+
+/tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/cli.py
+
+```
+File /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/cli.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/cli.py.**
+
+/tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/cli.py
+
+```
+File /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo/cookiecutter/cli.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### 💬 Copilot
+
+Now let me run the test to validate:
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `bash`
+
+**Run the specified test**
+
+$ docker exec bugbash-6a8508a5 bash -c "cd /repo && python3 -m pytest tests/test_cli.py::test_cli_error_on_existing_output_directory -xvs"
+
+<details>
+<summary>33 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 1 item
+
+tests/test_cli.py::test_cli_error_on_existing_output_directory PASSED
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.10.20-final-0 _______________
+
+Name                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------
+cookiecutter/__init__.py          2      0   100%
+cookiecutter/cli.py              77     25    68%   50-55, 66-84, 198-199, 203-204, 211, 216, 248-254, 258
+cookiecutter/config.py           61     36    41%   38-39, 48-58, 63-86, 113, 117-118, 122-123, 132-133, 139-140
+cookiecutter/environment.py      23      4    83%   41-43, 56
+cookiecutter/exceptions.py       48      6    88%   26, 177-179, 183, 191
+cookiecutter/extensions.py       70     30    57%   32, 45-49, 77, 105, 128-139, 142-144, 148-175
+cookiecutter/find.py             16      1    94%   35
+cookiecutter/generate.py        204    148    27%   49-56, 66-123, 145-156, 166-169, 171, 204-262, 274-275, 290, 297-299, 318-324, 365-468
+cookiecutter/hooks.py            91     60    34%   42-48, 69-77, 86-105, 117-127, 138-144, 163-177, 192-201
+cookiecutter/log.py              22      5    77%   40-44
+cookiecutter/main.py             73     21    71%   73-77, 101-106, 112-126, 145-146, 196-200
+cookiecutter/prompt.py          191    121    37%   31-42, 53-58, 75-80, 88, 100-135, 146-158, 171, 181-189, 221, 223, 230, 232, 241-247, 257-259, 275-281, 305-306, 308-309, 318-321, 324-329, 335, 338-340, 346, 351-361, 376-403, 418-438
+cookiecutter/replay.py           25      9    64%   31-32, 42-51
+cookiecutter/repository.py       42     11    74%   45, 51, 104-112, 114-121, 127, 135-139
+cookiecutter/utils.py            53     19    64%   31-32, 51-53, 76-77, 83-89, 94-99
+cookiecutter/vcs.py              63     48    24%   41-51, 60, 80-139
+cookiecutter/zipfile.py          64     54    16%   38-125
+-----------------------------------------------------------
+TOTAL                          1125    598    47%
+============================== 1 passed in 0.50s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### 💬 Copilot
+
+The test passes. Let me verify the final state of the fix:
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-cookiecutter-exception_error_codes-api_contract-e36376f6_claude-opus-4.6_p6w6qjuy/repo && git diff
+
+<details>
+<summary>17 lines</summary>
+
+```diff
+diff --git a/cookiecutter/cli.py b/cookiecutter/cli.py
+index a2bf55d..ceb677f 100644
+--- a/cookiecutter/cli.py
++++ b/cookiecutter/cli.py
+@@ -243,10 +243,10 @@ def main(
+         RepositoryNotFound,
+         RepositoryCloneFailed,
+     ) as e:
+-        click.echo(f'[{e.error_code}] {e}')
++        click.echo(f'{e}')
+         sys.exit(1)
+     except UndefinedVariableInTemplate as undefined_err:
+-        click.echo(f'[{undefined_err.error_code}] {undefined_err.message}')
++        click.echo(f'{undefined_err.message}')
+         click.echo(f'Error message: {undefined_err.error.message}')
+ 
+         context_str = json.dumps(undefined_err.context, indent=4, sort_keys=True)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### 💬 Copilot
+
+The fix is complete. The issue was in `cookiecutter/cli.py` where error messages were being prefixed with `[{error_code}]` (e.g., `[CC009]`). I removed these prefixes from both exception handlers so error output returns to the original clean format without the bracketed codes.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
